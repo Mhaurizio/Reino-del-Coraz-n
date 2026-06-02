@@ -203,13 +203,13 @@ function cargarEscena() {
     let datos = historias[escenaActual];
     
     // Generar el código HTML para la pregunta actual
-    let html = `<h2>${datos.titulo}</h2><p>${datos.texto}</p>;
+    let html = `<h2>${datos.titulo}</h2><p>${datos.texto}</p>`;
     
     datos.opciones.forEach((opcion, index) => {
         html += `<button class="opcion" onclick="procesarEleccion(${index})">${opcion.texto}</button>`;
     });
     
-    html += <div class="resultado" id="resultado"></div>;
+    html += `<div class="resultado" id="resultado"></div>`;
     pantalla.innerHTML = html;
 }
 
