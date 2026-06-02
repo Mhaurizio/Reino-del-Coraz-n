@@ -206,7 +206,7 @@ function cargarEscena() {
     let html = `<h2>${datos.titulo}</h2><p>${datos.texto}</p>;
     
     datos.opciones.forEach((opcion, index) => {
-        html += <button class="opcion" onclick="procesarEleccion(${index})">${opcion.texto}</button>;
+        html += `<button class="opcion" onclick="procesarEleccion(${index})">${opcion.texto}</button>`;
     });
     
     html += <div class="resultado" id="resultado"></div>;
