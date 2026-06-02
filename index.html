@@ -147,14 +147,12 @@ h1 {
 </div>
 
 <script>
-// Variables de estado del jugador
 let empatia = 50;
 let inclusion = 50;
 let seguridad = 50;
 let responsabilidad = 50;
 let escenaActual = 0;
 
-// Base de datos de escenas y dilemas del reino
 const historias = [
     {
         titulo: "👤 El Nuevo Sentir",
@@ -188,13 +186,11 @@ const historias = [
     }
 ];
 
-// Iniciar el juego mostrando la primera escena
 cargarEscena();
 
 function cargarEscena() {
     let pantalla = document.getElementById("pantalla-juego");
     
-    // Si ya pasamos todas las escenas, mostrar el final del juego
     if (escenaActual >= historias.length) {
         mostrarFinal();
         return;
@@ -202,7 +198,6 @@ function cargarEscena() {
 
     let datos = historias[escenaActual];
     
-    // Generar el código HTML para la pregunta actual
     let html = `<h2>${datos.titulo}</h2><p>${datos.texto}</p>`;
     
     datos.opciones.forEach((opcion, index) => {
@@ -217,7 +212,6 @@ function procesarEleccion(indexOpcion) {
     let datos = historias[escenaActual];
     let elegida = datos.opciones[indexOpcion];
 
-    // Aplicar los modificadores numéricos (asegurando límites entre 0 y 100)
     empatia = Math.max(0, Math.min(100, empatia + elegida.e));
     inclusion = Math.max(0, Math.min(100, inclusion + elegida.i));
     seguridad = Math.max(0, Math.min(100, seguridad + elegida.s));
@@ -225,13 +219,11 @@ function procesarEleccion(indexOpcion) {
 
     actualizarMarcadores();
 
-    // Mostrar el mensaje de consecuencia y el botón para continuar
     let caja = document.getElementById("resultado");
     caja.style.display = "block";
     caja.innerHTML = `<strong>Consecuencia:</strong><br>${elegida.msg}<br>
                       <button class="btn-siguiente" onclick="siguienteEscena()">Continuar ➡️</button>`;
     
-    // Deshabilitar las opciones para evitar clics dobles
     let botones = document.querySelectorAll(".opcion");
     botones.forEach(b => b.disabled = true);
 }
@@ -281,10 +273,11 @@ function mostrarFinal() {
         tituloFinal = "🏚️ El Reino de la Discordia";
         mensajeFinal = "Las divisiones internas, el egoísmo y la falta de empatía fracturaron el reino. Los Sentires se han aislado y reina la melancolía.";
     }
- <p>${mensajeFinal}</p>`;
+
+    pantalla.innerHTML = `<h2>🏁 Fin de la Crónica</h2>
+                          <h3>${tituloFinal}</h3>
+                          <p>${mensajeFinal}</p>`;
 }
 </script>
 </body>
 </html>
-    pantalla.innerHTML = `<h2>🏁 Fin de la Crónica</h2>
-                          <h3>${tituloFinal}</h3>
