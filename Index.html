@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Reino del Corazón</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#6a5acd,#8a2be2);
+    margin: 0;
+    padding: 20px;
+}
+
+.contenedor {
+    max-width: 900px;
+    margin: auto;
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.2);
+}
+
+h1 {
+    text-align: center;
+    color: #6a5acd;
+}
+
+.indicadores {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.tarjeta {
+    background: #f5f5f5;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.barra {
+    width: 100%;
+    height: 20px;
+    background: #ddd;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.relleno {
+    height: 100%;
+    background: #4caf50;
+    width: 50%;
+    transition: .5s;
+}
+
+.estado {
+    background: #6a5acd;
+    color: white;
+    text-align: center;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+.escena {
+    background: #eef2ff;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+.opcion {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    background: white;
+    border: 2px solid #6a5acd;
+    text-align: left;
+    transition: 0.2s;
+}
+
+.opcion:hover {
+    background: #6a5acd;
+    color: white;
+}
+
+.resultado {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 10px;
+    background: #fff8dc;
+    display: none;
+}
+
+.btn-siguiente {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 10px 20px;
+    background: #4caf50;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+</style>
+</head>
+<body>
+
+<div class="contenedor">
+    <h1>🌈 El Reino del Corazón</h1>
+    
+    <div class="indicadores">
+        <div class="tarjeta">
+            💖 Empatía
+            <div class="barra"><div id="empatiaBar" class="relleno"></div></div>
+            <p id="empatiaTxt">50</p>
+        </div>
+        <div class="tarjeta">
+            🤝 Inclusión
+            <div class="barra"><div id="inclusionBar" class="relleno"></div></div>
+            <p id="inclusionTxt">50</p>
+        </div>
+        <div class="tarjeta">
+            🛡️ Seguridad
+            <div class="barra"><div id="seguridadBar" class="relleno"></div></div>
+            <p id="seguridadTxt">50</p>
+        </div>
+        <div class="tarjeta">
+            ⚡ Responsabilidad
+            <div class="barra"><div id="responsabilidadBar" class="relleno"></div></div>
+            <p id="responsabilidadTxt">50</p>
+        </div>
+    </div>
+
+    <div class="estado" id="estado">💫 El reino está en equilibrio</div>
+
+    <div class="escena" id="pantalla-juego">
+        <!-- El contenido se genera dinámicamente con JavaScript -->
+    </div>
+</div>
+
+<script>
+// Variables de estado del jugador
+let empatia = 50;
+let inclusion = 50;
+let seguridad = 50;
+let responsabilidad = 50;
+let escenaActual = 0;
+
+// Base de datos de escenas y dilemas del reino
+const historias = [
+    {
+        titulo: "👤 El Nuevo Sentir",
+        texto: "Llega un nuevo Sentir al reino. Es diferente a los demás y algunos comienzan a burlarse de él. ¿Qué haces?",
+        opciones: [
+            { texto: "A) Te ríes también", e: -5, i: -10, s: -5, r: -10, msg: "El nuevo Sentir se va triste. Se pierden posibles amistades." },
+            { texto: "B) Observas sin hacer nada", e: -2, i: -5, s: 0, r: -5, msg: "Las burlas continúan. El silencio fortalece el problema." },
+            { texto: "C) Dices: Eso no está bien", e: 5, i: 5, s: 5, r: 5, msg: "Algunos dejan de burlarse. El nuevo Sentir se siente menos solo." },
+            { texto: "D) Lo invitas a jugar", e: 10, i: 10, s: 5, r: 10, msg: "⭐ Excelente decisión. Nace una amistad y la comunidad se fortalece." }
+        ]
+    },
+    {
+        titulo: "🍎 El Banquete Escaso",
+        texto: "Hay una recolecta de frutos mágicos, pero no alcanzan para todos los habitantes. ¿Cómo sugieres repartirlos?",
+        opciones: [
+            { texto: "A) Que los primeros en llegar se queden con todo", e: -10, i: -10, s: -5, r: -10, msg: "Muchos habitantes pasan hambre y se genera caos." },
+            { texto: "B) Guardarlos en secreto para tus amigos", e: -5, i: -10, s: 5, r: -5, msg: "Tus amigos se salvan, pero el reino pierde la confianza mutua." },
+            { texto: "C) Dividirlos en porciones iguales para todos", e: 10, i: 10, s: 5, r: 5, msg: "Las porciones son pequeñas, pero todos se sienten valorados." },
+            { texto: "D) Darle prioridad a los más ancianos y débiles", e: 15, i: 10, s: 10, r: 15, msg: "⭐ Gran madurez. El reino aprende el verdadero valor de cuidar al otro." }
+        ]
+    },
+    {
+        titulo: "🚧 El Muro del Bosque",
+        texto: "Un grupo de habitantes propone construir un muro para alejar a las criaturas vecinas por miedo. ¿Qué opinas?",
+        opciones: [
+            { texto: "A) Apoyas el muro con entusiasmo", e: -10, i: -15, s: 5, r: -5, msg: "El aislamiento genera miedo e ignorancia hacia el exterior." },
+            { texto: "B) Te da igual mientras no te afecte", e: -5, i: -5, s: 0, r: -5, msg: "La falta de interés permite que se tomen decisiones extremas." },
+            { texto: "C) Propones vigilar la frontera sin construir nada", e: 5, i: 5, s: 10, r: 5, msg: "Se mantiene la seguridad básica sin aislar al reino." },
+            { texto: "D) Organizas una reunión de diálogo con los vecinos", e: 10, i: 15, s: 10, r: 15, msg: "⭐ ¡Increíble! Descubren que los vecinos solo buscaban comerciar pacíficamente." }
+        ]
+    }
+];
+
+// Iniciar el juego mostrando la primera escena
+cargarEscena();
+
+function cargarEscena() {
+    let pantalla = document.getElementById("pantalla-juego");
+    
+    // Si ya pasamos todas las escenas, mostrar el final del juego
+    if (escenaActual >= historias.length) {
+        mostrarFinal();
+        return;
+    }
+
+    let datos = historias[escenaActual];
+    
+    // Generar el código HTML para la pregunta actual
+    let html = `<h2>${datos.titulo}</h2><p>${datos.texto}</p>;
+    
+    datos.opciones.forEach((opcion, index) => {
+        html += <button class="opcion" onclick="procesarEleccion(${index})">${opcion.texto}</button>;
+    });
+    
+    html += <div class="resultado" id="resultado"></div>;
+    pantalla.innerHTML = html;
+}
+
+function procesarEleccion(indexOpcion) {
+    let datos = historias[escenaActual];
+    let elegida = datos.opciones[indexOpcion];
+
+    // Aplicar los modificadores numéricos (asegurando límites entre 0 y 100)
+    empatia = Math.max(0, Math.min(100, empatia + elegida.e));
+    inclusion = Math.max(0, Math.min(100, inclusion + elegida.i));
+    seguridad = Math.max(0, Math.min(100, seguridad + elegida.s));
+    responsabilidad = Math.max(0, Math.min(100, responsabilidad + elegida.r));
+
+    actualizarMarcadores();
+
+    // Mostrar el mensaje de consecuencia y el botón para continuar
+    let caja = document.getElementById("resultado");
+    caja.style.display = "block";
+    caja.innerHTML = `<strong>Consecuencia:</strong><br>${elegida.msg}<br>
+                      <button class="btn-siguiente" onclick="siguienteEscena()">Continuar ➡️</button>`;
+    
+    // Deshabilitar las opciones para evitar clics dobles
+    let botones = document.querySelectorAll(".opcion");
+    botones.forEach(b => b.disabled = true);
+}
+
+function siguienteEscena() {
+    escenaActual++;
+    cargarEscena();
+}
+
+function actualizarMarcadores() {
+    document.getElementById("empatiaTxt").innerText = empatia;
+    document.getElementById("inclusionTxt").innerText = inclusion;
+    document.getElementById("seguridadTxt").innerText = seguridad;
+    document.getElementById("responsabilidadTxt").innerText = responsabilidad;
+
+    document.getElementById("empatiaBar").style.width = empatia + "%";
+    document.getElementById("inclusionBar").style.width = inclusion + "%";
+    document.getElementById("seguridadBar").style.width = seguridad + "%";
+    document.getElementById("responsabilidadBar").style.width = responsabilidad + "%";
+
+    let promedio = (empatia + inclusion + seguridad + responsabilidad) / 4;
+
+    if (promedio >= 70) {
+        document.getElementById("estado").innerHTML = "✨ ¡El reino brilla con armonía y felicidad! ✨";
+        document.getElementById("estado").style.background = "#4caf50";
+    } else if (promedio >= 45) {
+        document.getElementById("estado").innerHTML = "💫 El reino está en equilibrio";
+        document.getElementById("estado").style.background = "#6a5acd";
+    } else {
+        document.getElementById("estado").innerHTML = "💔 El reino está sumido en la desconfianza";
+        document.getElementById("estado").style.background = "#f44336";
+    }
+}
+
+function mostrarFinal() {
+    let pantalla = document.getElementById("pantalla-juego");
+    let promedio = (empatia + inclusion + seguridad + responsabilidad) / 4;
+    let tituloFinal, mensajeFinal;
+
+    if (promedio >= 75) {
+        tituloFinal = "👑 ¡Héroe Legendario de la Armonía!";
+        mensajeFinal = "Tus sabias decisiones han transformado El Reino del Corazón en un utópico ejemplo de paz, empatía y fraternidad universal. ¡Todos cantan tu nombre!";
+    } else if (promedio >= 50) {
+        tituloFinal = "⚖️ Gobernante del Equilibrio Justo";
+        mensajeFinal = "Lograste mantener la paz. El reino afronta retos cotidianos, pero el respeto mutuo prevalece gracias a tu sensata dirección.";
+    } else {
+        tituloFinal = "🏚️ El Reino de la Discordia";
+        mensajeFinal = "Las divisiones internas, el egoísmo y la falta de empatía fracturaron el reino. Los Sentires se han aislado y reina la melancolía.";
+    }
+
+    pantalla.innerHTML = `<h2>🏁 Fin de la Crónica</h2>
+                          <h3>${tituloFinal}</h3>
